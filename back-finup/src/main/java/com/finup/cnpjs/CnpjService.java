@@ -66,7 +66,7 @@ public class CnpjService {
         String cnpjLimpo = numeroCnpj.replaceAll("[^0-9]", "");
 
         // 1. Verifica cache local
-        Optional<Cnpj> cached = cnpjRepository.findByCnpj(cnpjLimpo);
+        Optional<Cnpj> cached = cnpjRepository.findByCnpjFetch(cnpjLimpo);
         if (cached.isPresent()) {
             log.debug("CNPJ {} encontrado no cache local.", cnpjLimpo);
             return cached;
@@ -159,5 +159,16 @@ public class CnpjService {
     private ClassePrincipal classeIndefinida() {
         return classePrincipalRepository.findFirstByNomeOrderByIdAsc(CLASSE_INDEFINIDA)
                 .orElseThrow(() -> new IllegalStateException("ClassePrincipal 'Indefinido' não cadastrada."));
+    }
+
+    /**
+     * Remove o CNPJ do cache local, forçando uma nova consulta às APIs externas
+     * na próxima chamada de buscarOuCriarCnpj.
+     */
+    @Transactional
+    public void invalidarCache(String numeroCnpj) {
+        String cnpjLimpo = numeroCnpj.replaceAll("[^0-9]", "");
+        cnpjRepository.deleteByCnpj(cnpjLimpo);
+        log.info("Cache do CNPJ {} removido.", cnpjLimpo);
     }
 }

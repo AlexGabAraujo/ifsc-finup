@@ -5,10 +5,7 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/cnpj")
@@ -27,5 +24,13 @@ public class CnpjController {
                 .map(DetailCnpjResponse::new)
                 .map(ResponseEntity::ok)
                 .orElse(ResponseEntity.notFound().build());
+    }
+
+    @DeleteMapping("/cache")
+    @Operation(summary = "Invalida o cache local de um CNPJ",
+               description = "Remove o CNPJ do cache local, forçando nova consulta às APIs externas na próxima requisição GET.")
+    public ResponseEntity<Void> invalidarCache(@RequestParam String cnpj) {
+        cnpjService.invalidarCache(cnpj);
+        return ResponseEntity.noContent().build();
     }
 }
