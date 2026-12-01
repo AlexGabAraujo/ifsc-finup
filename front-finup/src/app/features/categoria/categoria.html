@@ -1,0 +1,195 @@
+<div class="mb-6 flex flex-col md:flex-row gap-4 items-center justify-between">
+
+    <div class="relative w-full max-w-md">
+        <div class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none text-letra1">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z" />
+            </svg>
+        </div>
+        <input type="text" [value]="busca()" (input)="busca.set($any($event.target).value)"
+            placeholder="Buscar categorias..."
+            class="w-full pl-10 p-2.5 bg-var6 shadow-sm border border-var1 rounded-xl focus:ring-1 focus:ring-var3 outline-none transition-all text-sm" />
+
+        @if (busca()) {
+        <button (click)="busca.set('')"
+            class="absolute inset-y-0 right-0 flex items-center pr-3 text-letra1 hover:text-var4">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+        </button>
+        }
+    </div>
+
+    <div class="flex items-center gap-3 w-full md:w-auto">
+
+        <select
+            class="bg-white border border-var3 text-var7 text-sm rounded-xl focus:ring-var5 focus:border-var5 p-2.5 outline-none cursor-pointer"
+            [value]="periodo()" (change)="trocarPeriodo($any($event.target).value)">
+            <option value="MES_ATUAL">Mês Atual</option>
+            <option value="MES_ANTERIOR">Mês Anterior</option>
+            <option value="ULTIMOS_3_MESES">Últimos 3 meses</option>
+            <option value="ULTIMOS_6_MESES">Últimos 6 meses</option>
+            <option value="ANO_ATUAL">Ano Atual</option>
+        </select>
+
+        <button (click)="abrirModalNovaCategoria()"
+            class="flex items-center gap-2 bg-var5 hover:bg-var3 text-var6 py-2.5 px-4 rounded-xl transition-colors text-sm whitespace-nowrap">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24"
+                stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+            </svg>
+            Nova Categoria
+        </button>
+    </div>
+
+</div>
+
+<div class="mb-6">
+    <app-card-info>
+        <div header class="flex items-center justify-between w-full">
+            <div class="justify-start ml-2">
+                <h3 class="text-var7 text-lg">Resumo do Orçamento</h3>
+                <p class="text-letra2 text-xs pb-2">Visão geral do uso do orçamento por categoria</p>
+            </div>
+        </div>
+
+        @if (carregando()) {
+        <div class="flex justify-center items-center py-20">
+            <span class="text-letra2">Carregando...</span>
+        </div>
+        }
+
+        @else if (erro()) {
+        <div class="text-center py-10">
+            <p class="text-red-500 mb-2">{{ erro() }}</p>
+            <button (click)="carregarDados()" class="px-4 py-2 bg-var4 text-white rounded">
+                Tentar novamente
+            </button>
+        </div>
+        }
+
+        @else if (dados(); as d) {
+        <div body>
+            <div class="grid grid-cols-3 gap-4 mb-6 text-center">
+                <div class="p-4 rounded-lg">
+                    <div class="text-letra2 text-sm mb-1">Orçamento Total</div>
+                    <div class="text-2xl text-var7">{{ formatarMoeda(d.orcamentoTotal) }}</div>
+                </div>
+                <div class="p-4 rounded-lg">
+                    <div class="text-letra2 text-sm mb-1">Total Gasto</div>
+                    <div class="text-2xl text-var7">{{ formatarMoeda(d.gastoTotal) }}</div>
+                </div>
+                <div class="p-4 rounded-lg">
+                    <div class="text-letra2 text-sm mb-1">Disponível</div>
+                    <div class="text-2xl" [class.text-red-500]="d.disponivel < 0"
+                        [class.text-graf1]="d.disponivel >= 0">
+                        {{ formatarMoeda(d.disponivel) }}
+                    </div>
+                </div>
+            </div>
+
+            <div class="mt-4">
+                <div class="flex justify-between mb-2">
+                    <span class="text-sm text-letra2">Uso do Orçamento</span>
+                    <span class="text-sm text-var7">{{ d.percentualUso | number:'1.1-1' }}%</span>
+                </div>
+                <div class="w-full bg-var1 rounded-full h-2.5">
+                    <div class="bg-var4 h-2.5 rounded-full"
+                        [style.width.%]="d.percentualUso > 100 ? 100 : d.percentualUso">
+                    </div>
+                </div>
+            </div>
+        </div>
+        }
+    </app-card-info>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6 mb-12">
+    @if (dados(); as d) {
+    @if (categoriasFiltradas().length > 0) {
+    @for (categoria of categoriasFiltradas(); track categoria.id) {
+    <app-card-categoria-model [categoria]="categoria" (adicionarTransacao)="abrirModalTransacao($event)"
+        (excluir)="abrirConfirmacaoExclusao($event)">
+    </app-card-categoria-model>
+    }
+    } @else if (busca()) {
+    <!-- usuário tá filtrando mas não achou nada -->
+    <div class="col-span-full text-center py-10 border-2 border-dashed border-var3 rounded-lg">
+        <p class="text-letra2 mb-2">
+            Nenhuma categoria encontrada para
+            <strong class="text-var7">"{{ busca() }}"</strong>
+        </p>
+        <button (click)="busca.set('')" class="text-var5 hover:underline text-sm">
+            Limpar busca
+        </button>
+    </div>
+    } @else {
+    <!-- não tem categoria mesmo (lista vazia) -->
+    <div class="col-span-full text-center py-10 border-2 border-dashed border-var3 rounded-lg">
+        <p class="text-letra2 mb-2">Você ainda não tem categorias cadastradas.</p>
+    </div>
+    }
+    }
+</div>
+<div>
+    <app-card-chart>
+        <div header>
+            <div class="mb-1 px-4">
+                <h3 class="text-var7  text-lg">Tendencias por categoria</h3>
+                <p class="text-letra1 text-xs pb-2">Evolução dos gastos por categoria nos últimos 6 meses</p>
+            </div>
+        </div>
+        <div body>
+            <highcharts-chart Highcharts="Highcharts" [options]="chartOptions" [(update)]="updateFlag" [oneToOne]="true"
+                style="width: 100%; height: 370px; display: block;">
+            </highcharts-chart>
+        </div>
+    </app-card-chart>
+</div>
+
+<app-transacao-form-modal *ngIf="modalAberto" [categoriaId]="categoriaSelecionadaId" (salvo)="aoSalvarTransacao()"
+    (cancelado)="fecharModal()">
+</app-transacao-form-modal>
+
+@if (modalConfirmacaoAberto() && categoriaParaExcluir(); as cat) {
+<div class="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
+    <div class="bg-white rounded-2xl shadow-xl w-full max-w-md mx-4 p-6">
+
+        <div class="flex justify-center mb-4">
+            <div class="w-12 h-12 bg-red-100 rounded-full flex items-center justify-center">
+                <svg class="w-6 h-6 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                </svg>
+            </div>
+        </div>
+
+        <h2 class="text-var7 text-xl font-semibold text-center mb-2">
+            Excluir categoria?
+        </h2>
+
+        <p class="text-letra2 text-sm text-center mb-3">
+            Tem certeza que deseja excluir a categoria
+            <strong class="text-var7">{{ cat.nome }}</strong>?
+        </p>
+
+        <div class="flex justify-end gap-3 mt-4">
+            <button type="button" (click)="cancelarExclusao()" [disabled]="excluindo()"
+                class="px-4 py-2 rounded-xl border border-var1 text-var7 text-sm hover:bg-var1 transition-colors disabled:opacity-50">
+                Cancelar
+            </button>
+            <button type="button" (click)="confirmarExclusao()" [disabled]="excluindo()"
+                class="px-4 py-2 rounded-xl bg-red-600 text-white text-sm hover:bg-red-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed">
+                {{ excluindo() ? 'Excluindo...' : 'Sim, excluir' }}
+            </button>
+        </div>
+
+    </div>
+</div>
+}
+
+
+@if (modalNovaCategoriaAberto()) {
+<app-categoria-form-modal (salvo)="aoSalvarCategoria()" (cancelado)="fecharModalNovaCategoria()">
+</app-categoria-form-modal>
+}
