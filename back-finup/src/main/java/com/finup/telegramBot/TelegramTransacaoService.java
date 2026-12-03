@@ -131,7 +131,7 @@ public class TelegramTransacaoService {
         transacao.setPessoaFisica(pessoa);
         transacao.setTipoPagamento(TipoPagamento.PIX);
         transacao.setTipoGasto(tipoGasto);
-        transacao.setDataInsercao(LocalDateTime.now());
+        transacao.setDataTransacao(LocalDateTime.now());
 
         if (sessao.getCnpjId() != null) {
             transacao.setCnpj(cnpjRepository.getReferenceById(sessao.getCnpjId()));

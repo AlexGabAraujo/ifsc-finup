@@ -32,7 +32,7 @@ public interface TransacaoRepository extends JpaRepository<Transacao, Long> {
     @Query("""
             SELECT COALESCE(SUM(t.valor), 0) FROM Transacao t
             WHERE t.categoria.id = :categoriaId
-              AND t.dataInsercao BETWEEN :inicio AND :fim
+              AND COALESCE(t.dataTransacao, t.dataInsercao) BETWEEN :inicio AND :fim
               AND t.tipoGasto = com.finup.transacao.TipoGasto.DEBITO
             """)
     BigDecimal somarPorCategoriaEPeriodo(
@@ -47,7 +47,7 @@ public interface TransacaoRepository extends JpaRepository<Transacao, Long> {
     @Query("""
             SELECT COUNT(t) FROM Transacao t
             WHERE t.categoria.id = :categoriaId
-              AND t.dataInsercao BETWEEN :inicio AND :fim
+              AND COALESCE(t.dataTransacao, t.dataInsercao) BETWEEN :inicio AND :fim
               AND t.tipoGasto = com.finup.transacao.TipoGasto.DEBITO
             """)
     Long contarPorCategoriaEPeriodo(
@@ -63,7 +63,7 @@ public interface TransacaoRepository extends JpaRepository<Transacao, Long> {
     @Query("""
             SELECT COALESCE(SUM(t.valor), 0) FROM Transacao t
             WHERE t.pessoaFisica.id = :pessoaId
-              AND t.dataInsercao BETWEEN :inicio AND :fim
+              AND COALESCE(t.dataTransacao, t.dataInsercao) BETWEEN :inicio AND :fim
               AND t.tipoGasto = com.finup.transacao.TipoGasto.DEBITO
             """)
     BigDecimal somarTotalPorPeriodo(
@@ -73,17 +73,17 @@ public interface TransacaoRepository extends JpaRepository<Transacao, Long> {
     );
 
     @Query("""
-            SELECT YEAR(t.dataInsercao),
-                   MONTH(t.dataInsercao),
+            SELECT YEAR(COALESCE(t.dataTransacao, t.dataInsercao)),
+                   MONTH(COALESCE(t.dataTransacao, t.dataInsercao)),
                    t.categoria.id,
                    COALESCE(SUM(t.valor), 0)
             FROM Transacao t
             WHERE t.pessoaFisica.id = :pessoaId
-              AND t.dataInsercao BETWEEN :inicio AND :fim
+              AND COALESCE(t.dataTransacao, t.dataInsercao) BETWEEN :inicio AND :fim
               AND t.tipoGasto = com.finup.transacao.TipoGasto.DEBITO
               AND t.categoria.id IS NOT NULL
-            GROUP BY YEAR(t.dataInsercao), MONTH(t.dataInsercao), t.categoria.id
-            ORDER BY YEAR(t.dataInsercao), MONTH(t.dataInsercao)
+            GROUP BY YEAR(COALESCE(t.dataTransacao, t.dataInsercao)), MONTH(COALESCE(t.dataTransacao, t.dataInsercao)), t.categoria.id
+            ORDER BY YEAR(COALESCE(t.dataTransacao, t.dataInsercao)), MONTH(COALESCE(t.dataTransacao, t.dataInsercao))
             """)
     List<Object[]> somarPorMesECategoria(
             @Param("pessoaId") Long pessoaId,
@@ -101,12 +101,12 @@ public interface TransacaoRepository extends JpaRepository<Transacao, Long> {
     @Query("""
             SELECT t FROM Transacao t
             WHERE t.pessoaFisica.id = :pessoaFisicaId
-              AND (:mes IS NULL OR MONTH(t.dataInsercao) = :mes)
-              AND (:ano IS NULL OR YEAR(t.dataInsercao) = :ano)
+              AND (:mes IS NULL OR MONTH(COALESCE(t.dataTransacao, t.dataInsercao)) = :mes)
+              AND (:ano IS NULL OR YEAR(COALESCE(t.dataTransacao, t.dataInsercao)) = :ano)
               AND (:categoriaId IS NULL OR
                    (:categoriaType = 'CLASSE_PRINCIPAL' AND t.classePrincipal.id = :categoriaId) OR
                    (:categoriaType = 'SUBCLASSE' AND t.subClasse.id = :categoriaId))
-            ORDER BY t.dataInsercao DESC
+            ORDER BY COALESCE(t.dataTransacao, t.dataInsercao) DESC
             """)
     Page<Transacao> findByFilters(
             @Param("pessoaFisicaId") Long pessoaFisicaId,
@@ -121,8 +121,8 @@ public interface TransacaoRepository extends JpaRepository<Transacao, Long> {
             SELECT COALESCE(SUM(t.valor), 0) FROM Transacao t
             WHERE t.pessoaFisica.id = :pessoaFisicaId
               AND t.tipoGasto = :tipoGasto
-              AND (:mes IS NULL OR MONTH(t.dataInsercao) = :mes)
-              AND (:ano IS NULL OR YEAR(t.dataInsercao) = :ano)
+              AND (:mes IS NULL OR MONTH(COALESCE(t.dataTransacao, t.dataInsercao)) = :mes)
+              AND (:ano IS NULL OR YEAR(COALESCE(t.dataTransacao, t.dataInsercao)) = :ano)
             """)
     BigDecimal sumValorByTipoGastoAndPessoaFisicaId(
             @Param("pessoaFisicaId") Long pessoaFisicaId,
@@ -134,8 +134,8 @@ public interface TransacaoRepository extends JpaRepository<Transacao, Long> {
     @Query("""
             SELECT COUNT(t) FROM Transacao t
             WHERE t.pessoaFisica.id = :pessoaFisicaId
-              AND (:mes IS NULL OR MONTH(t.dataInsercao) = :mes)
-              AND (:ano IS NULL OR YEAR(t.dataInsercao) = :ano)
+              AND (:mes IS NULL OR MONTH(COALESCE(t.dataTransacao, t.dataInsercao)) = :mes)
+              AND (:ano IS NULL OR YEAR(COALESCE(t.dataTransacao, t.dataInsercao)) = :ano)
             """)
     Long countByPessoaFisicaId(
             @Param("pessoaFisicaId") Long pessoaFisicaId,
@@ -147,8 +147,8 @@ public interface TransacaoRepository extends JpaRepository<Transacao, Long> {
             SELECT COUNT(t) FROM Transacao t
             WHERE t.pessoaFisica.id = :pessoaFisicaId
               AND t.tipoGasto = :tipoGasto
-              AND (:mes IS NULL OR MONTH(t.dataInsercao) = :mes)
-              AND (:ano IS NULL OR YEAR(t.dataInsercao) = :ano)
+              AND (:mes IS NULL OR MONTH(COALESCE(t.dataTransacao, t.dataInsercao)) = :mes)
+              AND (:ano IS NULL OR YEAR(COALESCE(t.dataTransacao, t.dataInsercao)) = :ano)
             """)
     Long countByTipoGastoAndPessoaFisicaId(
             @Param("pessoaFisicaId") Long pessoaFisicaId,

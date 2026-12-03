@@ -15,6 +15,7 @@ public record DetailTransacaoResponse(
         TipoPagamento tipoPagamento,
         TipoGasto tipoGasto,
         LocalDateTime dataInsercao,
+        LocalDate dataTransacao,
         Long subClasseId,
         Long classePrincipalId,
         Long cnpjId
@@ -27,6 +28,8 @@ public record DetailTransacaoResponse(
                 transacao.getTipoPagamento(),
                 transacao.getTipoGasto(),
                 transacao.getDataInsercao(),
+                transacao.getDataTransacao() != null ? transacao.getDataTransacao().toLocalDate()
+                        : transacao.getDataInsercao() != null ? transacao.getDataInsercao().toLocalDate() : null,
                 transacao.getSubClasse() != null ? transacao.getSubClasse().getId() : null,
                 transacao.getClassePrincipal() != null ? transacao.getClassePrincipal().getId() : null,
                 transacao.getCnpj() != null ? transacao.getCnpj().getId() : null

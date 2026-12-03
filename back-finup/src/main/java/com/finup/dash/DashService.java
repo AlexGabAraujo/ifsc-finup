@@ -1,5 +1,7 @@
 package com.finup.dash;
 
+import org.springframework.data.domain.Limit;
+
 import com.finup.dash.dto.DetailGraficoDashResponse;
 import com.finup.dash.dto.DetailGraficoPizzaResponse;
 import com.finup.dash.dto.DetailInfoDashResponse;
@@ -222,15 +224,15 @@ public class DashService {
     @Transactional(readOnly = true)
     public List<DetailTransacoesResponse> buscarUltimasTransacoes(Long pessoaFisicaId, Long categoriaId) {
         List<Transacao> transacoes = (categoriaId == null)
-                ? dashRepository.findTop6ByPessoaFisicaIdOrderByDataInsercaoDesc(pessoaFisicaId)
-                : dashRepository.findTop6ByPessoaFisicaIdAndCategoriaIdOrderByDataInsercaoDesc(
-                pessoaFisicaId, categoriaId
+                ? dashRepository.buscarRecentes(pessoaFisicaId, Limit.of(6))
+                : dashRepository.buscarRecentesPorCategoria(
+                pessoaFisicaId, categoriaId, Limit.of(6)
         );
 
         return transacoes.stream().map(t -> new DetailTransacoesResponse(
                 t.getSubClasse() != null ? t.getSubClasse().getNome() : t.getClassePrincipal().getNome(),
                 t.getValor(),
-                t.getDataInsercao().toLocalDate(),
+                (t.getDataTransacao() != null ? t.getDataTransacao() : t.getDataInsercao()).toLocalDate(),
                 t.getTipoGasto().name()
         )).toList();
     }

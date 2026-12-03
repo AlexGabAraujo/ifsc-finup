@@ -71,7 +71,7 @@ public class TransacaoService {
         transacao.setPessoaFisica(pessoa);
         transacao.setTipoPagamento(dados.tipoPagamento());
         transacao.setTipoGasto(dados.tipoGasto());
-        transacao.setDataInsercao(LocalDateTime.now());
+        transacao.setDataTransacao(dados.dataTransacao().atStartOfDay());
 
         if (dados.categoriaId() != null) {
             Categoria categoria = categoriaRepository.findById(dados.categoriaId())
@@ -139,7 +139,7 @@ public class TransacaoService {
         transacao.setValor(dados.valor());
         transacao.setTipoPagamento(dados.tipoPagamento());
         transacao.setTipoGasto(dados.tipoGasto());
-        transacao.setDataInsercao(LocalDateTime.now());
+        transacao.setDataTransacao(dados.dataTransacao().atStartOfDay());
 
         transacao.setSubClasse(dados.subClasseId() != null
                 ? subClasseRepository.findById(dados.subClasseId()).orElse(null) : null);
